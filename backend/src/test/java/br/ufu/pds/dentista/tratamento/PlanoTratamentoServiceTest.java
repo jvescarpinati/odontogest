@@ -2,6 +2,7 @@
 package br.ufu.pds.dentista.tratamento;
 
 import br.ufu.pds.dentista.agendamento.AgendamentoRepository;
+import br.ufu.pds.dentista.evolucao.EvolucaoClinicaRepository;
 import br.ufu.pds.dentista.paciente.Paciente;
 import br.ufu.pds.dentista.paciente.PacienteRepository;
 
@@ -34,6 +35,9 @@ class PlanoTratamentoServiceTest {
 
     @Mock
     private AgendamentoRepository agendamentoRepository;
+
+    @Mock
+    private EvolucaoClinicaRepository evolucaoRepository;
 
     @InjectMocks
     private PlanoTratamentoService service;

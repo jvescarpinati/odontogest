@@ -69,6 +69,26 @@ public class PlanoTratamento {
         this.status = novoStatus;
     }
 
+    /** US05: só é possível concluir etapas de um plano em execução. */
+    public void verificarAtivo() {
+        if (status != StatusPlanoTratamento.ATIVO) {
+            throw new IllegalStateException(
+                "Só é possível concluir etapas de um plano ativo."
+            );
+        }
+    }
+
+    /** US05: progresso calculado dinamicamente a partir das etapas. */
+    public ProgressoTratamento calcularProgresso() {
+        int concluidas = (int) etapas.stream()
+            .filter(EtapaTratamento::isConcluida)
+            .count();
+
+        return ProgressoTratamento.calcular(
+            concluidas, etapas.size(), status
+        );
+    }
+
     public Long getId() { return id; }
     public String getTitulo() { return titulo; }
     public Paciente getPaciente() { return paciente; }

@@ -24,7 +24,12 @@ async function request(url, options = {}) {
 
   const body = await res.json().catch(() => null);
   if (!res.ok) {
-    throw new ApiError(body?.mensagem || `Erro ${res.status}`, res.status, body?.campos || {});
+    // GlobalExceptionHandler usa "mensagem"; TratamentoExceptionHandler usa "erro".
+    throw new ApiError(
+      body?.mensagem || body?.erro || `Erro ${res.status}`,
+      res.status,
+      body?.campos || {}
+    );
   }
   return body;
 }
@@ -36,4 +41,20 @@ export const pacientesApi = {
   criar: (dados) => request(BASE, { method: 'POST', body: JSON.stringify(dados) }),
   atualizar: (id, dados) =>
     request(`${BASE}/${id}`, { method: 'PUT', body: JSON.stringify(dados) }),
+  // US05: linha do tempo de evoluções clínicas do paciente
+  evolucoes: (id) => request(`${BASE}/${id}/evolucoes`),
+};
+
+const PLANOS = '/api/planos-tratamento';
+const post = (url, dados) => request(url, { method: 'POST', body: JSON.stringify(dados ?? {}) });
+
+export const planosApi = {
+  listar: (pacienteId) => request(`${PLANOS}?pacienteId=${pacienteId}`),
+  criar: (pacienteId, titulo) => post(PLANOS, { pacienteId, titulo }),
+  adicionarEtapa: (planoId, procedimento) => post(`${PLANOS}/${planoId}/etapas`, { procedimento }),
+  alterarStatus: (planoId, status) =>
+    request(`${PLANOS}/${planoId}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+  // US05: conclui a etapa e registra as observações do atendimento
+  concluirEtapa: (planoId, etapaId, observacoes) =>
+    post(`${PLANOS}/${planoId}/etapas/${etapaId}/conclusao`, { observacoes }),
 };

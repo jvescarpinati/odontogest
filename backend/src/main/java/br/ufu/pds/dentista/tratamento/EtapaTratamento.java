@@ -1,6 +1,7 @@
 package br.ufu.pds.dentista.tratamento;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "etapa_tratamento")
@@ -36,8 +37,28 @@ public class EtapaTratamento {
         this.ordem = ordem;
     }
 
+    @Column(name = "concluida_em")
+    private LocalDateTime concluidaEm;
+
     public void alterarOrdem(Integer ordem) {
         this.ordem = ordem;
+    }
+
+    /** US05: marca a etapa como concluída. */
+    public void concluir(LocalDateTime quando) {
+        if (isConcluida()) {
+            throw new IllegalStateException("Esta etapa já foi concluída.");
+        }
+        this.status = StatusEtapa.CONCLUIDA;
+        this.concluidaEm = quando;
+    }
+
+    public boolean isConcluida() {
+        return status == StatusEtapa.CONCLUIDA;
+    }
+
+    public LocalDateTime getConcluidaEm() {
+        return concluidaEm;
     }
 
     public Long getId() {

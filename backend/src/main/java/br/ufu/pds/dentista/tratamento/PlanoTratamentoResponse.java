@@ -10,13 +10,15 @@ public record PlanoTratamentoResponse(
     Long pacienteId,
     LocalDateTime criadoEm,
     StatusPlanoTratamento status,
-    List<EtapaResponse> etapas
+    List<EtapaResponse> etapas,
+    ProgressoTratamento progresso
 ) {
     public record EtapaResponse(
         Long id,
         String procedimento,
         Integer ordem,
-        StatusEtapa status
+        StatusEtapa status,
+        LocalDateTime concluidaEm
     ) {}
 
     public static PlanoTratamentoResponse from(PlanoTratamento plano) {
@@ -26,7 +28,8 @@ public record PlanoTratamentoResponse(
                 e.getId(),
                 e.getProcedimento(),
                 e.getOrdem(),
-                e.getStatus()
+                e.getStatus(),
+                e.getConcluidaEm()
             ))
             .toList();
 
@@ -36,7 +39,8 @@ public record PlanoTratamentoResponse(
             plano.getPaciente().getId(),
             plano.getCriadoEm(),
             plano.getStatus(),
-            etapas
+            etapas,
+            plano.calcularProgresso()
         );
     }
 }

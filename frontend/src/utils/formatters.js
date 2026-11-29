@@ -25,6 +25,13 @@ export function formatarData(iso) {
   return `${dia}/${mes}/${ano}`;
 }
 
+/** "2026-11-28T14:05:31.123" -> "28/11/2026 14:05" */
+export function formatarDataHora(iso) {
+  if (!iso) return '';
+  const [data, hora = ''] = iso.split('T');
+  return `${formatarData(data)} ${hora.slice(0, 5)}`.trim();
+}
+
 /** Data de hoje em yyyy-MM-dd, no fuso local (para o atributo max do input date). */
 export function hojeIso() {
   const h = new Date();

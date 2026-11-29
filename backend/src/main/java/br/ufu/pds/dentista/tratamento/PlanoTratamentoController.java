@@ -76,6 +76,22 @@ public class PlanoTratamentoController {
         );
     }
 
+    public record ConclusaoEtapaRequest(String observacoes) {}
+
+    /** US05: conclui a etapa e registra a evolução clínica do atendimento. */
+    @PostMapping("/{id}/etapas/{etapaId}/conclusao")
+    public PlanoTratamentoResponse concluirEtapa(
+            @PathVariable Long id,
+            @PathVariable Long etapaId,
+            @RequestBody(required = false) ConclusaoEtapaRequest request) {
+
+        String observacoes = request == null ? null : request.observacoes();
+
+        return PlanoTratamentoResponse.from(
+            service.concluirEtapa(id, etapaId, observacoes)
+        );
+    }
+
     @DeleteMapping("/{id}/etapas/{etapaId}")
     public PlanoTratamentoResponse removerEtapa(
             @PathVariable Long id,

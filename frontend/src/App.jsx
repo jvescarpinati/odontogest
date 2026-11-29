@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import PacienteList from './components/PacienteList.jsx';
 import PacienteForm from './components/PacienteForm.jsx';
+import PacienteProntuario from './components/PacienteProntuario.jsx';
 
 /**
  * Navegação simples por estado, sem biblioteca de rotas:
- *  { tela: 'lista' } | { tela: 'novo' } | { tela: 'editar', id }
+ *  { tela: 'lista' } | { tela: 'novo' } | { tela: 'editar', id } | { tela: 'prontuario', id }
  */
 export default function App() {
   const [view, setView] = useState({ tela: 'lista' });
@@ -34,7 +35,11 @@ export default function App() {
           <PacienteList
             onNovo={() => navegar({ tela: 'novo' })}
             onEditar={(id) => navegar({ tela: 'editar', id })}
+            onProntuario={(id) => navegar({ tela: 'prontuario', id })}
           />
+        )}
+        {view.tela === 'prontuario' && (
+          <PacienteProntuario id={view.id} onVoltar={() => navegar({ tela: 'lista' })} />
         )}
         {view.tela === 'novo' && (
           <PacienteForm

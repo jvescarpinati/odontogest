@@ -10,4 +10,8 @@ export default defineConfig({
       '/api': 'http://localhost:8080',
     },
   },
+  // Testes de interface (npm test) rodam com Vitest num DOM simulado.
+  test: {
+    environment: 'jsdom',
+  },
 });

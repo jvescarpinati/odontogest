@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { pacientesApi } from '../api.js';
 import { formatarCpf, formatarData, formatarTelefone } from '../utils/formatters.js';
 
-export default function PacienteList({ onNovo, onEditar }) {
+export default function PacienteList({ onNovo, onEditar, onProntuario }) {
   const [busca, setBusca] = useState('');
   const [pacientes, setPacientes] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -75,6 +75,7 @@ export default function PacienteList({ onNovo, onEditar }) {
                 <td>{formatarTelefone(p.telefone)}</td>
                 <td>{p.email || '—'}</td>
                 <td className="acoes">
+                  <button className="btn" onClick={() => onProntuario(p.id)}>Prontuário</button>{' '}
                   <button className="btn" onClick={() => onEditar(p.id)}>Editar</button>
                 </td>
               </tr>

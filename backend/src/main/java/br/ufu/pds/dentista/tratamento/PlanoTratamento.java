@@ -2,6 +2,7 @@ package br.ufu.pds.dentista.tratamento;
 
 import br.ufu.pds.dentista.paciente.Paciente;
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -39,6 +40,14 @@ public class PlanoTratamento {
     @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDateTime criadoEm;
 
+    /**
+     * US08: tratamento ortodôntico (aparelho), que exige manutenção periódica.
+     * O default no banco permite adicionar a coluna em tabelas que já têm planos.
+     */
+    @ColumnDefault("false")
+    @Column(nullable = false)
+    private boolean ortodontico = false;
+
     @OneToMany(
         mappedBy = "plano",
         cascade = CascadeType.ALL,
@@ -70,8 +79,13 @@ public class PlanoTratamento {
     protected PlanoTratamento() {}
 
     public PlanoTratamento(String titulo, Paciente paciente) {
+        this(titulo, paciente, false);
+    }
+
+    public PlanoTratamento(String titulo, Paciente paciente, boolean ortodontico) {
         this.titulo = titulo;
         this.paciente = paciente;
+        this.ortodontico = ortodontico;
     }
 
     @PrePersist
@@ -218,6 +232,7 @@ public class PlanoTratamento {
     public Paciente getPaciente() { return paciente; }
     public StatusPlanoTratamento getStatus() { return status; }
     public LocalDateTime getCriadoEm() { return criadoEm; }
+    public boolean isOrtodontico() { return ortodontico; }
     public List<EtapaTratamento> getEtapas() { return etapas; }
     public BigDecimal getValorTotal() { return valorTotal; }
     public BigDecimal getDesconto() { return desconto; }

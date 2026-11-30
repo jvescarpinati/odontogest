@@ -16,7 +16,9 @@ import java.time.LocalDateTime;
     name = "agendamento",
     indexes = {
         @Index(name = "idx_agendamento_paciente_data", columnList = "paciente_id, data_hora_inicio"),
-        @Index(name = "idx_agendamento_data_inicio",   columnList = "data_hora_inicio")
+        @Index(name = "idx_agendamento_data_inicio",   columnList = "data_hora_inicio"),
+        // US08: "última consulta realizada" por paciente (filtra por status e ordena por data)
+        @Index(name = "idx_agendamento_paciente_status_data", columnList = "paciente_id, status, data_hora_inicio")
     }
 )
 public class Agendamento {

@@ -67,7 +67,10 @@ export default function PlanoCard({
     <article className="plano">
       <div className="plano-topo">
         <h3>{plano.titulo}</h3>
-        <span className={`selo ${plano.status.toLowerCase()}`}>{ROTULO_STATUS[plano.status]}</span>
+        <span className="selos">
+          {plano.ortodontico && <span className="selo ortodontico">Ortodôntico</span>}
+          <span className={`selo ${plano.status.toLowerCase()}`}>{ROTULO_STATUS[plano.status]}</span>
+        </span>
       </div>
 
       <BarraProgresso progresso={plano.progresso} />

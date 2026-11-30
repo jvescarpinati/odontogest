@@ -146,3 +146,130 @@ tr.parcela.em-atraso td { color: #7f1d1d; font-weight: 600; }
 @media (max-width: 600px) {
   .financeiro-form { grid-template-columns: 1fr; }
 }
+
+/* ---------- Navegação principal ---------- */
+.topo { align-items: center; }
+.menu { display: flex; gap: 4px; margin-left: 16px; }
+.menu button {
+  font: inherit; color: var(--suave); background: none; border: none; cursor: pointer;
+  padding: 6px 12px; border-radius: 6px;
+}
+.menu button:hover { background: var(--fundo); color: var(--texto); }
+.menu button.ativo { background: #e3edfd; color: var(--azul-escuro); font-weight: 600; }
+
+/* Campos de formulário além de input (select e textarea) */
+.campo select, .campo textarea {
+  font: inherit; padding: 9px 11px; border: 1px solid var(--borda); border-radius: 6px; background: #fff;
+}
+.campo textarea { resize: vertical; }
+.campo select:focus, .campo textarea:focus { outline: 2px solid #bcd4fb; border-color: var(--azul); }
+.campo.com-erro select { border-color: var(--erro); }
+.campo select:disabled { background: var(--fundo); color: var(--suave); }
+
+/* Cabeçalho de seção com ação à direita (usado no prontuário) */
+.secao-topo { display: flex; justify-content: space-between; align-items: center; margin: 28px 0 12px; }
+.card .secao-topo h2 { margin: 0; }
+.nota { color: var(--suave); font-size: 13px; margin: 6px 0 0; }
+.btn.perigo { color: var(--erro); }
+.btn.perigo:hover { background: #fdecea; border-color: #f3c1bc; }
+.link { font: inherit; color: var(--azul-escuro); background: none; border: none; padding: 0; cursor: pointer; text-align: left; }
+.link:hover { text-decoration: underline; }
+
+/* ---------- US02: anamnese ---------- */
+.alerta-grave { border-left: 4px solid var(--erro); font-size: 15px; }
+.ficha-clinica { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin: 0; }
+.ficha-clinica > div { background: var(--fundo); border-radius: 6px; padding: 10px 12px; }
+.ficha-clinica dt { font-size: 12px; color: var(--suave); }
+.ficha-clinica dd { margin: 4px 0 0; white-space: pre-wrap; }
+.ficha-clinica dd.sem-texto { color: var(--suave); font-style: italic; }
+
+/* ---------- US04: agenda ---------- */
+.navegacao-semana { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.semana-rotulo { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.semana-rotulo span { font-size: 13px; color: var(--suave); }
+.botoes-inline { display: flex; gap: 8px; }
+
+.dia-agenda h2 { display: flex; align-items: center; gap: 10px; }
+.dia-agenda.hoje h2 { color: var(--azul-escuro); }
+/* Largura fixa das colunas: as tabelas de dias diferentes ficam alinhadas entre si */
+.tabela-agenda { table-layout: fixed; }
+.tabela-agenda th:nth-child(1) { width: 140px; }
+.tabela-agenda td:first-child { white-space: nowrap; }
+.tabela-agenda th:nth-child(2) { width: 18%; }
+.tabela-agenda th:nth-child(3) { width: 120px; }
+.tabela-agenda th:nth-child(5) { width: 440px; }
+.tabela-agenda td.observacoes { color: var(--suave); overflow-wrap: anywhere; }
+.tabela-agenda td.acoes { white-space: nowrap; }
+.tabela-agenda td.acoes .btn { padding: 6px 12px; }
+
+.selo.status-agendada { background: #e3edfd; color: var(--azul-escuro); }
+.selo.status-confirmada { background: #fff8e1; color: #7a5b00; }
+.selo.status-realizada { background: #e8f5e9; color: var(--ok); }
+.selo.status-cancelada { background: var(--fundo); color: var(--suave); }
+/* Cancelada: riscada e esmaecida, para não depender só da cor */
+tr.agendamento.cancelada td { color: var(--suave); }
+tr.agendamento.cancelada td:first-child { text-decoration: line-through; }
+
+.campo-duplo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.lista-consultas h3 { font-size: 13px; color: var(--suave); font-weight: 600; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: .03em; }
+.lista-consultas ul { list-style: none; margin: 0; padding: 0; }
+.lista-consultas li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #eef0f3; flex-wrap: wrap; }
+.lista-consultas li .nota { margin: 0; }
+.lista-consultas li.cancelada .mono { text-decoration: line-through; color: var(--suave); }
+
+@media (max-width: 700px) {
+  .navegacao-semana { flex-direction: column; }
+  /* Na agenda a 5ª coluna são as ações: não esconder (a regra de pacientes esconde a 5ª). */
+  .tabela-agenda th:nth-child(5), .tabela-agenda td:nth-child(5) { display: table-cell; }
+  .tabela-agenda th:nth-child(4), .tabela-agenda td:nth-child(4) { display: none; }
+  .tabela-agenda { table-layout: auto; }
+  .tabela-agenda th:nth-child(n) { width: auto; }
+  .tabela-agenda td.acoes { white-space: normal; }
+  .tabela-agenda td { padding: 8px 6px; }
+  .tabela-agenda td:first-child { white-space: normal; }
+  .tabela-agenda td.acoes .btn { display: block; width: 100%; margin: 0 0 4px; padding: 5px 8px; font-size: 13px; }
+  .topo { padding: 12px 16px; flex-wrap: wrap; }
+  .logo { white-space: nowrap; }
+  .menu { margin-left: 0; }
+  .card { padding: 16px; }
+  .conteudo { padding: 0 12px; }
+  .campo-duplo { grid-template-columns: 1fr; }
+}
+
+/* ---------- US07: documentos ---------- */
+.documento-form { border: 1px solid var(--borda); border-radius: 8px; padding: 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 12px; }
+.dados-documento { margin: 0; }
+.texto-documento { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 13px; line-height: 1.5; }
+.campo small.nota { color: var(--suave); }
+.lista-documentos { list-style: none; margin: 0; padding: 0; }
+.lista-documentos li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #eef0f3; flex-wrap: wrap; }
+.lista-documentos li .nota { margin: 0; flex: 1; }
+.lista-documentos li a.btn { margin-left: auto; text-decoration: none; }
+
+/* ---------- US08: retornos ---------- */
+.selos { display: flex; gap: 6px; }
+.selo.ortodontico { background: #f3e8ff; color: #6b21a8; }
+.checkbox { display: flex; align-items: center; gap: 6px; font-size: 14px; white-space: nowrap; cursor: pointer; }
+
+.destaque-ortodontia { border: 1px solid #f3c1bc; border-left: 4px solid var(--erro); background: #fffafa; border-radius: 8px; padding: 4px 16px 12px; margin-bottom: 8px; }
+.destaque-ortodontia h2 { color: var(--erro); }
+.filtros { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 12px; }
+.filtros .campo { min-width: 200px; }
+.filtros .checkbox { padding-bottom: 10px; }
+.tabela-retornos td { vertical-align: top; }
+.tabela-retornos .nota { margin-top: 2px; }
+.acoes-contato { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.acoes-contato .btn { padding: 5px 10px; font-size: 13px; }
+.selo.contato-contatado { background: #e3edfd; color: var(--azul-escuro); }
+.selo.contato-nao_atendeu { background: #fff8e1; color: #7a5b00; }
+.selo.contato-agendado { background: #e8f5e9; color: var(--ok); }
+
+@media (max-width: 700px) {
+  .tabela-retornos th:nth-child(2), .tabela-retornos td:nth-child(2) { display: none; }
+  .tabela-retornos th:nth-child(5), .tabela-retornos td:nth-child(5) { display: table-cell; }
+  .acoes-contato { justify-content: flex-start; }
+  .linha-form { flex-wrap: wrap; }
+}
+.tabela-retornos .selo { display: inline-block; white-space: nowrap; }
+.tabela-retornos .nota { white-space: nowrap; }

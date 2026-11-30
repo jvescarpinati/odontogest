@@ -23,7 +23,8 @@ public class PlanoTratamentoController {
             @RequestBody PlanoTratamentoRequest request) {
 
         return PlanoTratamentoResponse.from(
-            service.criar(request.titulo(), request.pacienteId())
+            service.criar(request.titulo(), request.pacienteId(),
+                    Boolean.TRUE.equals(request.ortodontico()))
         );
     }
 

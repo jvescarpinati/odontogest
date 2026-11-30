@@ -14,7 +14,8 @@ public record PlanoTratamentoResponse(
     StatusPlanoTratamento status,
     List<EtapaResponse> etapas,
     ProgressoTratamento progresso,
-    FinanceiroResponse financeiro
+    FinanceiroResponse financeiro,
+    boolean ortodontico // US08
 ) {
     public record EtapaResponse(
         Long id,
@@ -71,7 +72,8 @@ public record PlanoTratamentoResponse(
             plano.getStatus(),
             etapas,
             plano.calcularProgresso(),
-            plano.possuiFinanceiro() ? financeiro(plano, hoje) : null
+            plano.possuiFinanceiro() ? financeiro(plano, hoje) : null,
+            plano.isOrtodontico()
         );
     }
 

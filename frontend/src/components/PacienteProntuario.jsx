@@ -2,14 +2,22 @@ import { useCallback, useEffect, useState } from 'react';
 import { pacientesApi, planosApi } from '../api.js';
 import PlanoCard from './PlanoCard.jsx';
 import LinhaDoTempo from './LinhaDoTempo.jsx';
+import AnamneseCard from './AnamneseCard.jsx';
+import ConsultasPaciente from './ConsultasPaciente.jsx';
+import DocumentosPaciente from './DocumentosPaciente.jsx';
 import { formatarMoeda } from '../utils/financeiro.js';
 
-/** US05 - Tela do paciente: planos com progresso e linha do tempo clínica. */
-export default function PacienteProntuario({ id, onVoltar }) {
+/**
+ * Tela do paciente (prontuário).
+ * US02: anamnese · US04: consultas · US05: planos com progresso e linha do tempo clínica
+ * US07: documentos · US08: marcação de plano ortodôntico.
+ */
+export default function PacienteProntuario({ id, onVoltar, onAgendar }) {
   const [paciente, setPaciente] = useState(null);
   const [planos, setPlanos] = useState([]);
   const [evolucoes, setEvolucoes] = useState([]);
   const [novoPlano, setNovoPlano] = useState('');
+  const [novoPlanoOrtodontico, setNovoPlanoOrtodontico] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
 
@@ -45,8 +53,9 @@ export default function PacienteProntuario({ id, onVoltar }) {
   async function criarPlano(e) {
     e.preventDefault();
     if (!novoPlano.trim()) return;
-    await acao(() => planosApi.criar(id, novoPlano)).catch(() => {});
+    await acao(() => planosApi.criar(id, novoPlano, novoPlanoOrtodontico)).catch(() => {});
     setNovoPlano('');
+    setNovoPlanoOrtodontico(false);
   }
 
   const totalEmAtraso = planos.reduce((soma, p) => soma + (p.financeiro?.totalEmAtraso ?? 0), 0);
@@ -67,6 +76,12 @@ export default function PacienteProntuario({ id, onVoltar }) {
           Inadimplência: {formatarMoeda(totalEmAtraso)} em parcelas atrasadas neste paciente.
         </div>
       )}
+
+      <AnamneseCard pacienteId={id} />
+
+      {onAgendar && <ConsultasPaciente pacienteId={id} onAgendar={onAgendar} />}
+
+      {paciente && <DocumentosPaciente paciente={paciente} />}
 
       <h2>Planos de tratamento</h2>
       {planos.length === 0 && <p className="vazio">Nenhum plano de tratamento cadastrado.</p>}
@@ -92,6 +107,14 @@ export default function PacienteProntuario({ id, onVoltar }) {
           value={novoPlano}
           onChange={(e) => setNovoPlano(e.target.value)}
         />
+        <label className="checkbox" title="Tratamentos ortodônticos aparecem no painel de retornos se ficarem 30 dias sem manutenção">
+          <input
+            type="checkbox"
+            checked={novoPlanoOrtodontico}
+            onChange={(e) => setNovoPlanoOrtodontico(e.target.checked)}
+          />
+          Ortodôntico
+        </label>
         <button className="btn">+ Novo plano</button>
       </form>
 

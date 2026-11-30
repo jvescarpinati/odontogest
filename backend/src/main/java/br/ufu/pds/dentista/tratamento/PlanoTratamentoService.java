@@ -78,6 +78,12 @@ public class PlanoTratamentoService {
 
     @Transactional
     public PlanoTratamento criar(String titulo, Long pacienteId) {
+        return criar(titulo, pacienteId, false);
+    }
+
+    /** US08: permite marcar o plano como ortodôntico na criação. */
+    @Transactional
+    public PlanoTratamento criar(String titulo, Long pacienteId, boolean ortodontico) {
 
         if (titulo == null || titulo.isBlank()) {
             throw new IllegalArgumentException(
@@ -91,7 +97,7 @@ public class PlanoTratamentoService {
             ));
 
         PlanoTratamento plano =
-            new PlanoTratamento(titulo.trim(), paciente);
+            new PlanoTratamento(titulo.trim(), paciente, ortodontico);
 
         return planoRepository.save(plano);
     }

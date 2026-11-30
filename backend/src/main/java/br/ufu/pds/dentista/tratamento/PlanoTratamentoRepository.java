@@ -9,9 +9,9 @@ import java.util.Optional;
 public interface PlanoTratamentoRepository extends JpaRepository<PlanoTratamento, Long> {
 
     @Override
-    @EntityGraph(attributePaths = {"etapas", "paciente"})
+    @EntityGraph(attributePaths = {"etapas", "parcelas", "paciente"})
     Optional<PlanoTratamento> findById(Long id);
 
-    @EntityGraph(attributePaths = {"etapas", "paciente"})
+    @EntityGraph(attributePaths = {"etapas", "parcelas", "paciente"})
     List<PlanoTratamento> findByPacienteId(Long pacienteId);
 }

@@ -4,6 +4,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/planos-tratamento")
@@ -99,6 +101,49 @@ public class PlanoTratamentoController {
 
         return PlanoTratamentoResponse.from(
             service.removerEtapa(id, etapaId)
+        );
+    }
+
+    public record FinanceiroRequest(
+        BigDecimal valorTotal,
+        BigDecimal desconto,
+        Integer numeroParcelas,
+        LocalDate primeiroVencimento
+    ) {}
+
+    /** US06: define valor total, desconto e número de parcelas do plano. */
+    @PutMapping("/{id}/financeiro")
+    public PlanoTratamentoResponse definirFinanceiro(
+            @PathVariable Long id,
+            @RequestBody FinanceiroRequest request) {
+
+        return PlanoTratamentoResponse.from(
+            service.definirFinanceiro(
+                id,
+                request.valorTotal(),
+                request.desconto(),
+                request.numeroParcelas(),
+                request.primeiroVencimento()
+            )
+        );
+    }
+
+    public record BaixaRequest(
+        FormaPagamento formaPagamento,
+        LocalDate dataPagamento
+    ) {}
+
+    /** US06: dá baixa (pago) em uma parcela, registrando a forma de pagamento. */
+    @PostMapping("/{id}/parcelas/{parcelaId}/baixa")
+    public PlanoTratamentoResponse darBaixa(
+            @PathVariable Long id,
+            @PathVariable Long parcelaId,
+            @RequestBody BaixaRequest request) {
+
+        return PlanoTratamentoResponse.from(
+            service.darBaixaParcela(
+                id, parcelaId, request.formaPagamento(), request.dataPagamento()
+            )
         );
     }
 }

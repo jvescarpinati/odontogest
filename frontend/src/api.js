@@ -57,4 +57,10 @@ export const planosApi = {
   // US05: conclui a etapa e registra as observações do atendimento
   concluirEtapa: (planoId, etapaId, observacoes) =>
     post(`${PLANOS}/${planoId}/etapas/${etapaId}/conclusao`, { observacoes }),
+  // US06: define valor total, desconto e parcelamento do plano
+  definirFinanceiro: (planoId, dados) =>
+    request(`${PLANOS}/${planoId}/financeiro`, { method: 'PUT', body: JSON.stringify(dados) }),
+  // US06: dá baixa em uma parcela, com a forma de pagamento usada
+  darBaixaParcela: (planoId, parcelaId, dados) =>
+    post(`${PLANOS}/${planoId}/parcelas/${parcelaId}/baixa`, dados),
 };

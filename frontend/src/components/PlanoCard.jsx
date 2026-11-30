@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import BarraProgresso from './BarraProgresso.jsx';
+import FinanceiroPlano from './FinanceiroPlano.jsx';
 import { formatarDataHora } from '../utils/formatters.js';
 
 const ROTULO_STATUS = {
@@ -18,7 +19,14 @@ const ROTULO_STATUS = {
  * (Criar etapas e ativar o plano são ações da US03, mantidas aqui só
  * para que a tela possa ser usada de ponta a ponta.)
  */
-export default function PlanoCard({ plano, onConcluirEtapa, onAdicionarEtapa, onAlterarStatus }) {
+export default function PlanoCard({
+  plano,
+  onConcluirEtapa,
+  onAdicionarEtapa,
+  onAlterarStatus,
+  onDefinirFinanceiro,
+  onDarBaixaParcela,
+}) {
   const [etapaEmConclusao, setEtapaEmConclusao] = useState(null);
   const [observacoes, setObservacoes] = useState('');
   const [novaEtapa, setNovaEtapa] = useState('');
@@ -127,6 +135,12 @@ export default function PlanoCard({ plano, onConcluirEtapa, onAdicionarEtapa, on
           </li>
         ))}
       </ul>
+
+      <FinanceiroPlano
+        plano={plano}
+        onDefinir={onDefinirFinanceiro}
+        onDarBaixa={onDarBaixaParcela}
+      />
 
       {emElaboracao && (
         <div className="plano-elaboracao">

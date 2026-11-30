@@ -17,7 +17,7 @@ O OdontoGest permite que dentistas e recepcionistas gerenciem o dia a dia do con
 - [ ] Agendamento, remarcação e cancelamento de consultas
 - [ ] Prontuário e histórico de procedimentos
 - [ ] Cadastro de procedimentos e valores
-- [ ] Registro de cobranças (pago/pendente)
+- [x] Financeiro do plano: valor, desconto, parcelas, baixa e atrasos (US06)
 - [ ] Autenticação e perfis (dentista / recepção)
 
 ## 🛠️ Tecnologias

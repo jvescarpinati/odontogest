@@ -115,3 +115,34 @@ body { margin: 0; }
   .formulario { grid-template-columns: 1fr; }
   .tabela th:nth-child(5), .tabela td:nth-child(5) { display: none; }
 }
+
+/* US06 - Ficha financeira do plano */
+.financeiro { margin-top: 14px; padding-top: 12px; border-top: 1px solid #eef0f3; }
+.financeiro h4 { margin: 0 0 10px; font-size: 14px; color: var(--texto); }
+.financeiro-topo { display: flex; justify-content: space-between; align-items: center; }
+.financeiro-topo h4 { margin-bottom: 0; }
+.financeiro-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.financeiro-form .botoes { grid-column: 1 / -1; }
+.campo-erro { display: block; color: var(--erro); font-size: 12px; margin-top: 2px; }
+.resumo-financeiro { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 0 0 12px; }
+.resumo-financeiro > div { background: var(--fundo); border-radius: 6px; padding: 8px 10px; }
+.resumo-financeiro dt { font-size: 12px; color: var(--suave); }
+.resumo-financeiro dd { margin: 2px 0 0; font-weight: 600; }
+.resumo-financeiro .destaque-atraso { background: #fdecea; }
+.resumo-financeiro .destaque-atraso dd { color: var(--erro); }
+.tabela-scroll { overflow-x: auto; }
+table.parcelas { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.parcelas th { text-align: left; font-size: 12px; color: var(--suave); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--borda); }
+table.parcelas td { padding: 8px; border-bottom: 1px solid #eef0f3; vertical-align: top; }
+/* Parcela em atraso: fundo, borda à esquerda e texto próprio, para não depender só da cor */
+tr.parcela.em-atraso { background: #fdecea; }
+tr.parcela.em-atraso td:first-child { box-shadow: inset 4px 0 0 var(--erro); }
+tr.parcela.em-atraso td { color: #7f1d1d; font-weight: 600; }
+.selo.atraso { background: var(--erro); color: #fff; font-weight: 600; }
+.acao-parcela { white-space: nowrap; }
+.baixa-form { display: flex; flex-direction: column; gap: 6px; min-width: 200px; }
+.baixa-form select, .baixa-form input { padding: 6px; border: 1px solid var(--borda); border-radius: 6px; font: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 600px) {
+  .financeiro-form { grid-template-columns: 1fr; }
+}

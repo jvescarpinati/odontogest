@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Service
 public class PlanoTratamentoService {
@@ -231,6 +233,51 @@ public class PlanoTratamentoService {
         for (EtapaTratamento etapa : plano.getEtapas()) {
             etapa.alterarOrdem(ordem++);
         }
+
+        return planoRepository.save(plano);
+    }
+
+    /** US06: define o financeiro do plano (valor, desconto e parcelamento). */
+    @Transactional
+    public PlanoTratamento definirFinanceiro(
+            Long planoId,
+            BigDecimal valorTotal,
+            BigDecimal desconto,
+            Integer numeroParcelas,
+            LocalDate primeiroVencimento) {
+
+        PlanoTratamento plano = buscar(planoId);
+
+        if (numeroParcelas == null) {
+            throw new IllegalArgumentException(
+                "O número de parcelas é obrigatório."
+            );
+        }
+
+        plano.definirFinanceiro(
+            valorTotal, desconto, numeroParcelas, primeiroVencimento
+        );
+
+        return planoRepository.save(plano);
+    }
+
+    /** US06: registra o pagamento de uma parcela. Sem data informada, usa hoje. */
+    @Transactional
+    public PlanoTratamento darBaixaParcela(
+            Long planoId,
+            Long parcelaId,
+            FormaPagamento formaPagamento,
+            LocalDate dataPagamento) {
+
+        PlanoTratamento plano = buscar(planoId);
+        LocalDate hoje = LocalDate.now();
+
+        plano.darBaixaParcela(
+            parcelaId,
+            formaPagamento,
+            dataPagamento == null ? hoje : dataPagamento,
+            hoje
+        );
 
         return planoRepository.save(plano);
     }

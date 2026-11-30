@@ -1,15 +1,24 @@
-
 package br.ufu.pds.dentista.tratamento;
 
 import br.ufu.pds.dentista.paciente.Paciente;
 import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Set;
 
 @Entity
 @Table(name = "plano_tratamento")
 public class PlanoTratamento {
+
+    /** US06: limite de parcelas por plano. */
+    public static final int MAX_PARCELAS = 60;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,6 +46,26 @@ public class PlanoTratamento {
     )
     @OrderBy("ordem ASC")
     private List<EtapaTratamento> etapas = new ArrayList<>();
+
+    /** US06: valor total do plano; null enquanto o financeiro não for definido. */
+    @Column(name = "valor_total", precision = 12, scale = 2)
+    private BigDecimal valorTotal;
+
+    /** US06: desconto em reais aplicado sobre o valor total. */
+    @Column(precision = 12, scale = 2)
+    private BigDecimal desconto;
+
+    /**
+     * Set (e não List) para não gerar um segundo "bag" no EntityGraph
+     * junto com as etapas. A ordem é garantida pelo @OrderBy.
+     */
+    @OneToMany(
+        mappedBy = "plano",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
+    )
+    @OrderBy("numero ASC")
+    private Set<ParcelaPagamento> parcelas = new LinkedHashSet<>();
 
     protected PlanoTratamento() {}
 
@@ -89,10 +118,108 @@ public class PlanoTratamento {
         );
     }
 
+    /**
+     * US06: define valor total, desconto e parcelamento.
+     * Gera as parcelas com vencimentos mensais a partir do primeiro vencimento.
+     * Não é permitido redefinir o financeiro depois que alguma parcela foi paga.
+     */
+    public void definirFinanceiro(
+            BigDecimal valorTotal,
+            BigDecimal desconto,
+            int numeroParcelas,
+            LocalDate primeiroVencimento) {
+
+        if (valorTotal == null) {
+            throw new IllegalArgumentException("O valor total é obrigatório.");
+        }
+        BigDecimal total = valorTotal.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal desc = (desconto == null ? BigDecimal.ZERO : desconto)
+            .setScale(2, RoundingMode.HALF_UP);
+
+        if (total.signum() <= 0) {
+            throw new IllegalArgumentException("O valor total deve ser maior que zero.");
+        }
+        if (desc.signum() < 0) {
+            throw new IllegalArgumentException("O desconto não pode ser negativo.");
+        }
+        if (desc.compareTo(total) >= 0) {
+            throw new IllegalArgumentException(
+                "O desconto deve ser menor que o valor total."
+            );
+        }
+        if (numeroParcelas < 1 || numeroParcelas > MAX_PARCELAS) {
+            throw new IllegalArgumentException(
+                "O número de parcelas deve estar entre 1 e " + MAX_PARCELAS + "."
+            );
+        }
+        if (primeiroVencimento == null) {
+            throw new IllegalArgumentException(
+                "A data do primeiro vencimento é obrigatória."
+            );
+        }
+        if (parcelas.stream().anyMatch(ParcelaPagamento::isPaga)) {
+            throw new IllegalStateException(
+                "Não é possível alterar o financeiro: já há parcelas pagas."
+            );
+        }
+
+        BigDecimal valorFinal = total.subtract(desc);
+
+        this.valorTotal = total;
+        this.desconto = desc;
+
+        parcelas.clear();
+        BigDecimal[] valores = dividirEmParcelas(valorFinal, numeroParcelas);
+        for (int i = 0; i < numeroParcelas; i++) {
+            parcelas.add(new ParcelaPagamento(
+                this, i + 1, valores[i], primeiroVencimento.plusMonths(i)
+            ));
+        }
+    }
+
+    /** US06: divide o total em parcelas de centavos exatos; a sobra vai para a 1ª. */
+    static BigDecimal[] dividirEmParcelas(BigDecimal total, int numeroParcelas) {
+        BigDecimal base = total.divide(
+            BigDecimal.valueOf(numeroParcelas), 2, RoundingMode.DOWN
+        );
+        BigDecimal sobra = total.subtract(
+            base.multiply(BigDecimal.valueOf(numeroParcelas))
+        );
+
+        BigDecimal[] valores = new BigDecimal[numeroParcelas];
+        Arrays.fill(valores, base);
+        valores[0] = base.add(sobra);
+        return valores;
+    }
+
+    /** US06: registra a baixa de uma parcela deste plano. */
+    public void darBaixaParcela(
+            Long parcelaId,
+            FormaPagamento forma,
+            LocalDate dataPagamento,
+            LocalDate hoje) {
+
+        ParcelaPagamento parcela = parcelas.stream()
+            .filter(p -> p.getId().equals(parcelaId))
+            .findFirst()
+            .orElseThrow(() -> new NoSuchElementException(
+                "Parcela não encontrada neste plano."
+            ));
+
+        parcela.darBaixa(forma, dataPagamento, hoje);
+    }
+
+    public boolean possuiFinanceiro() {
+        return valorTotal != null;
+    }
+
     public Long getId() { return id; }
     public String getTitulo() { return titulo; }
     public Paciente getPaciente() { return paciente; }
     public StatusPlanoTratamento getStatus() { return status; }
     public LocalDateTime getCriadoEm() { return criadoEm; }
     public List<EtapaTratamento> getEtapas() { return etapas; }
+    public BigDecimal getValorTotal() { return valorTotal; }
+    public BigDecimal getDesconto() { return desconto; }
+    public Set<ParcelaPagamento> getParcelas() { return parcelas; }
 }

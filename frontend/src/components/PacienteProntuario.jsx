@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { pacientesApi, planosApi } from '../api.js';
 import PlanoCard from './PlanoCard.jsx';
 import LinhaDoTempo from './LinhaDoTempo.jsx';
+import { formatarMoeda } from '../utils/financeiro.js';
 
 /** US05 - Tela do paciente: planos com progresso e linha do tempo clínica. */
 export default function PacienteProntuario({ id, onVoltar }) {
@@ -48,6 +49,8 @@ export default function PacienteProntuario({ id, onVoltar }) {
     setNovoPlano('');
   }
 
+  const totalEmAtraso = planos.reduce((soma, p) => soma + (p.financeiro?.totalEmAtraso ?? 0), 0);
+
   if (carregando) return <p className="vazio">Carregando...</p>;
 
   return (
@@ -58,6 +61,12 @@ export default function PacienteProntuario({ id, onVoltar }) {
       </div>
 
       {erro && <div className="alerta erro">{erro}</div>}
+
+      {totalEmAtraso > 0 && (
+        <div className="alerta erro" role="alert">
+          Inadimplência: {formatarMoeda(totalEmAtraso)} em parcelas atrasadas neste paciente.
+        </div>
+      )}
 
       <h2>Planos de tratamento</h2>
       {planos.length === 0 && <p className="vazio">Nenhum plano de tratamento cadastrado.</p>}
@@ -70,6 +79,10 @@ export default function PacienteProntuario({ id, onVoltar }) {
           }
           onAdicionarEtapa={(planoId, proc) => acao(() => planosApi.adicionarEtapa(planoId, proc))}
           onAlterarStatus={(planoId, status) => acao(() => planosApi.alterarStatus(planoId, status))}
+          onDefinirFinanceiro={(planoId, dados) => acao(() => planosApi.definirFinanceiro(planoId, dados))}
+          onDarBaixaParcela={(planoId, parcelaId, dados) =>
+            acao(() => planosApi.darBaixaParcela(planoId, parcelaId, dados))
+          }
         />
       ))}
 

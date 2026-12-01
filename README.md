@@ -14,11 +14,11 @@ O OdontoGest permite que dentistas e recepcionistas gerenciem o dia a dia do con
 
 - [x] Cadastro e busca de pacientes (US01)
 - [x] Registro de anamnese e histórico clínico do paciente (US02)
-- [ ] Agendamento, remarcação e cancelamento de consultas
-- [ ] Prontuário e histórico de procedimentos
-- [ ] Cadastro de procedimentos e valores
+- [x] Agendamento, remarcação e cancelamento de consultas
+- [x] Prontuário e histórico de procedimentos
+- [x] Cadastro de procedimentos e valores
 - [x] Financeiro do plano: valor, desconto, parcelas, baixa e atrasos (US06)
-- [ ] Autenticação e perfis (dentista / recepção)
+- [x] Autenticação e perfis (dentista / recepção)
 
 ## 🛠️ Tecnologias
 

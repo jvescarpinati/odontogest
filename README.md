@@ -21,13 +21,6 @@ O OdontoGest apoia o trabalho de dentistas e recepcionistas. O sistema reúne o 
 - [x] **US07:** emissão de atestados, receitas e orientações pós-operatórias em PDF
 - [x] **US08:** alertas de retorno e de manutenção ortodôntica, com registro de contatos
 
-### Não implementado nesta versão
-
-- [ ] Autenticação e perfis de acesso (dentista e recepção)
-- [ ] Catálogo de procedimentos e valores (hoje, o procedimento é um texto livre em cada etapa, e o valor é definido para o plano inteiro)
-
-> ⚠️ Como o sistema não tem login, use apenas dados fictícios e não publique esta versão na internet.
-
 ## 🛠️ Tecnologias
 
 | Camada | Tecnologias |

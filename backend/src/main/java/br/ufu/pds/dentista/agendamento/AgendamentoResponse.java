@@ -10,7 +10,7 @@ public record AgendamentoResponse(
         Long id,
         Long pacienteId,
         String pacienteNome,
-        Long etapaId,                   // sempre null até que a US03 seja implementada
+        Long etapaId,                   // null quando a consulta não está vinculada a uma etapa
         LocalDateTime dataHoraInicio,
         LocalDateTime dataHoraFim,
         String status,
@@ -23,7 +23,7 @@ public record AgendamentoResponse(
                 a.getId(),
                 a.getPaciente().getId(),
                 a.getPaciente().getNome(),
-                a.getEtapaId(),
+                a.getEtapa() == null ? null : a.getEtapa().getId(),
                 a.getDataHoraInicio(),
                 a.getDataHoraFim(),
                 a.getStatus().name(),

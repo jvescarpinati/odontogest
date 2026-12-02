@@ -1,8 +1,8 @@
 
 package br.ufu.pds.dentista.tratamento;
 
-import br.ufu.pds.dentista.agendamento.AgendamentoRepository;
-import br.ufu.pds.dentista.evolucao.EvolucaoClinicaRepository;
+import br.ufu.pds.dentista.common.ConflitoException;
+import br.ufu.pds.dentista.common.NaoEncontradoException;
 import br.ufu.pds.dentista.paciente.Paciente;
 import br.ufu.pds.dentista.paciente.PacienteRepository;
 
@@ -17,7 +17,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -34,10 +33,10 @@ class PlanoTratamentoServiceTest {
     private PacienteRepository pacienteRepository;
 
     @Mock
-    private AgendamentoRepository agendamentoRepository;
+    private ConsultasDaEtapa consultasDaEtapa;
 
     @Mock
-    private EvolucaoClinicaRepository evolucaoRepository;
+    private RegistroDeEvolucao registroDeEvolucao;
 
     @InjectMocks
     private PlanoTratamentoService service;
@@ -69,7 +68,7 @@ class PlanoTratamentoServiceTest {
             .thenReturn(Optional.empty());
 
         assertThrows(
-            NoSuchElementException.class,
+            NaoEncontradoException.class,
             () -> service.criar("Tratamento", 99L)
         );
 
@@ -146,7 +145,7 @@ class PlanoTratamentoServiceTest {
             .thenReturn(Optional.of(plano));
 
         assertThrows(
-            IllegalStateException.class,
+            ConflitoException.class,
             () -> service.adicionarEtapa(1L, "Nova etapa")
         );
 
@@ -169,11 +168,11 @@ class PlanoTratamentoServiceTest {
         when(planoRepository.findById(1L))
             .thenReturn(Optional.of(plano));
 
-        when(agendamentoRepository.existsByEtapaId(10L))
+        when(consultasDaEtapa.existeConsultaVinculada(10L))
             .thenReturn(true);
 
-        IllegalStateException erro = assertThrows(
-            IllegalStateException.class,
+        ConflitoException erro = assertThrows(
+            ConflitoException.class,
             () -> service.removerEtapa(1L, 10L)
         );
 
@@ -255,7 +254,7 @@ class PlanoTratamentoServiceTest {
             .thenReturn(Optional.of(plano));
 
         assertThrows(
-            IllegalStateException.class,
+            ConflitoException.class,
             () -> service.reordenarEtapas(
                 1L,
                 List.of(10L)

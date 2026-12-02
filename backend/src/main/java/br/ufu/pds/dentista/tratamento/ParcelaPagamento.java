@@ -1,5 +1,6 @@
 package br.ufu.pds.dentista.tratamento;
 
+import br.ufu.pds.dentista.common.ConflitoException;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -54,7 +55,7 @@ public class ParcelaPagamento {
     /** US06: registra o pagamento (baixa) da parcela. */
     void darBaixa(FormaPagamento forma, LocalDate dataPagamento, LocalDate hoje) {
         if (isPaga()) {
-            throw new IllegalStateException("Esta parcela já foi paga.");
+            throw new ConflitoException("Esta parcela já foi paga.");
         }
         if (forma == null) {
             throw new IllegalArgumentException("A forma de pagamento é obrigatória.");

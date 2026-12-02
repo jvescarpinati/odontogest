@@ -91,6 +91,8 @@ body { margin: 0; }
 .etapa-linha { display: flex; align-items: center; gap: 10px; }
 .etapa-ordem { color: var(--suave); width: 22px; }
 .etapa-nome { flex: 1; }
+.etapa-acoes { display: flex; gap: 6px; }
+.etapa-acoes .btn { padding: 4px 10px; font-size: 13px; }
 .etapa-status { font-size: 13px; color: var(--suave); }
 .etapa.concluida .etapa-nome { color: var(--suave); text-decoration: line-through; }
 .etapa.concluida .etapa-status { color: var(--ok); }
@@ -270,6 +272,7 @@ tr.agendamento.cancelada td:first-child { text-decoration: line-through; }
   .tabela-retornos th:nth-child(5), .tabela-retornos td:nth-child(5) { display: table-cell; }
   .acoes-contato { justify-content: flex-start; }
   .linha-form { flex-wrap: wrap; }
+  .etapa-linha { flex-wrap: wrap; }
 }
 .tabela-retornos .selo { display: inline-block; white-space: nowrap; }
 .tabela-retornos .nota { white-space: nowrap; }

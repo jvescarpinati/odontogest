@@ -46,17 +46,35 @@ describe('AnamneseCard - exibição', () => {
     anamneseApi.buscar.mockResolvedValue(anamnese);
     render(<AnamneseCard pacienteId={7} />);
 
-    expect(await screen.findByText('Penicilina')).toBeTruthy();
+    expect(await screen.findByText('Penicilina', { selector: 'dd' })).toBeTruthy();
     expect(screen.getByText('Hipertensão')).toBeTruthy();
     expect(screen.getByText('Nada informado')).toBeTruthy(); // medicamentos em uso
     expect(screen.getByText('Última atualização: 30/11/2026 10:15')).toBeTruthy();
   });
 
-  it('não exibe alerta quando não há alertas graves', async () => {
+  it('destaca as alergias no topo junto com o alerta grave', async () => {
+    anamneseApi.buscar.mockResolvedValue(anamnese);
+    render(<AnamneseCard pacienteId={7} />);
+
+    const alerta = await screen.findByRole('alert');
+    expect(alerta.textContent).toContain('Alergias: Penicilina');
+    expect(alerta.textContent).toContain('Alerta grave: Risco de sangramento');
+  });
+
+  it('destaca as alergias mesmo sem alertas graves', async () => {
     anamneseApi.buscar.mockResolvedValue({ ...anamnese, alertasGraves: null });
     render(<AnamneseCard pacienteId={7} />);
 
-    await screen.findByText('Penicilina');
+    const alerta = await screen.findByRole('alert');
+    expect(alerta.textContent).toContain('Alergias: Penicilina');
+    expect(alerta.textContent).not.toContain('Alerta grave');
+  });
+
+  it('não exibe destaque quando não há alergias nem alertas graves', async () => {
+    anamneseApi.buscar.mockResolvedValue({ ...anamnese, alergias: null, alertasGraves: null });
+    render(<AnamneseCard pacienteId={7} />);
+
+    await screen.findByText('Hipertensão');
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -86,7 +104,7 @@ describe('AnamneseCard - registro e edição', () => {
         alertasGraves: null,
       })
     );
-    expect(await screen.findByText('Penicilina')).toBeTruthy(); // voltou ao modo de exibição
+    expect(await screen.findByText('Penicilina', { selector: 'dd' })).toBeTruthy(); // voltou ao modo de exibição
   });
 
   it('não envia uma anamnese totalmente em branco', async () => {

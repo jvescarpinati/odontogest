@@ -1,15 +1,15 @@
 package br.ufu.pds.dentista.agendamento;
 
 import br.ufu.pds.dentista.paciente.Paciente;
+import br.ufu.pds.dentista.tratamento.EtapaTratamento;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 /**
  * Entidade de agendamento de consultas (US04 — SCRUM-33).
  *
- * {@code etapaId} é nullable e sem FK real enquanto a US03 não existir;
- * quando o módulo de planos de tratamento for criado, basta adicionar
- * {@code @ManyToOne} aqui — o campo já estará no banco com o valor correto.
+ * O vínculo com a etapa do tratamento (US03) é opcional. No banco, a coluna
+ * {@code etapa_id} é uma chave estrangeira para {@code etapa_tratamento}.
  */
 @Entity
 @Table(
@@ -31,9 +31,11 @@ public class Agendamento {
     @JoinColumn(name = "paciente_id", nullable = false)
     private Paciente paciente;
 
-    /** Reservado para US03 — sempre NULL até que o módulo de planos seja implementado. */
-    @Column(name = "etapa_id")
-    private Long etapaId;
+    /** Etapa do tratamento relacionada à consulta (opcional). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "etapa_id",
+            foreignKey = @ForeignKey(name = "fk_agendamento_etapa"))
+    private EtapaTratamento etapa;
 
     @Column(name = "data_hora_inicio", nullable = false)
     private LocalDateTime dataHoraInicio;
@@ -102,10 +104,8 @@ public class Agendamento {
     public void setId(Long id)               { this.id = id; }
     public Long getId()                      { return id; }
     public Paciente getPaciente()            { return paciente; }
-    public Long getEtapaId()                 { return etapaId; }
-    public void setEtapaId(Long etapaId) {
-    this.etapaId = etapaId;
-    }
+    public EtapaTratamento getEtapa()        { return etapa; }
+    public void setEtapa(EtapaTratamento etapa) { this.etapa = etapa; }
     public LocalDateTime getDataHoraInicio() { return dataHoraInicio; }
     public LocalDateTime getDataHoraFim()    { return dataHoraFim; }
     public StatusAgendamento getStatus()     { return status; }

@@ -1,11 +1,17 @@
 -- US04 - SCRUM-33: Tabela de agendamentos (PostgreSQL)
--- etapa_id é nullable: pronto para ligação futura com plano_tratamento (US03).
--- Enquanto a US03 não existir, o campo permanece sempre NULL.
+-- Execute depois de create_plano_tratamento.sql.
+-- etapa_id é opcional e, quando informado, referencia uma etapa do tratamento (US03).
+-- Em um banco que já existe, o Hibernate (ddl-auto=update) adiciona a chave estrangeira,
+-- desde que não haja consultas apontando para etapas inexistentes. Para procurá-las:
+--   SELECT a.id, a.etapa_id FROM agendamento a
+--   LEFT JOIN etapa_tratamento e ON e.id = a.etapa_id
+--   WHERE a.etapa_id IS NOT NULL AND e.id IS NULL;
 
 CREATE TABLE IF NOT EXISTS agendamento (
     id              BIGSERIAL       PRIMARY KEY,
     paciente_id     BIGINT          NOT NULL REFERENCES paciente(id),
-    etapa_id        BIGINT          NULL,           -- FK futura para etapa_procedimento (US03)
+    etapa_id        BIGINT          NULL
+        CONSTRAINT fk_agendamento_etapa REFERENCES etapa_tratamento(id),
     data_hora_inicio TIMESTAMP      NOT NULL,
     data_hora_fim    TIMESTAMP      NOT NULL,
     status          VARCHAR(20)     NOT NULL DEFAULT 'AGENDADA',
@@ -19,6 +25,13 @@ CREATE TABLE IF NOT EXISTS agendamento (
     CONSTRAINT chk_agendamento_datas
         CHECK (data_hora_fim > data_hora_inicio)
 );
+
+-- Trava da agenda: registro único bloqueado (SELECT ... FOR UPDATE) antes de
+-- cada alteração, para impedir que agendamentos simultâneos ocupem o mesmo horário.
+CREATE TABLE IF NOT EXISTS controle_agenda (
+    id BIGINT PRIMARY KEY
+);
+INSERT INTO controle_agenda (id) VALUES (1) ON CONFLICT DO NOTHING;
 
 -- Índice principal: buscar agendamentos ativos de um paciente ordenados por data
 CREATE INDEX IF NOT EXISTS idx_agendamento_paciente_data

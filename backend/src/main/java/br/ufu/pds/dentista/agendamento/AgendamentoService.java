@@ -5,6 +5,7 @@ import br.ufu.pds.dentista.common.ConflitoException;
 import br.ufu.pds.dentista.common.NaoEncontradoException;
 import br.ufu.pds.dentista.paciente.Paciente;
 import br.ufu.pds.dentista.paciente.PacienteRepository;
+import br.ufu.pds.dentista.tratamento.ConsultasDaEtapa;
 import br.ufu.pds.dentista.tratamento.EtapaTratamento;
 import br.ufu.pds.dentista.tratamento.EtapaTratamentoRepository;
 
@@ -15,20 +16,23 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
-public class AgendamentoService {
+public class AgendamentoService implements ConsultasDaEtapa {
 
     private final AgendamentoRepository agendamentoRepository;
     private final PacienteRepository pacienteRepository;
     private final EtapaTratamentoRepository etapaRepository;
+    private final BloqueioAgenda bloqueioAgenda;
 
     public AgendamentoService(
             AgendamentoRepository agendamentoRepository,
             PacienteRepository pacienteRepository,
-            EtapaTratamentoRepository etapaRepository) {
+            EtapaTratamentoRepository etapaRepository,
+            BloqueioAgenda bloqueioAgenda) {
 
         this.agendamentoRepository = agendamentoRepository;
         this.pacienteRepository = pacienteRepository;
         this.etapaRepository = etapaRepository;
+        this.bloqueioAgenda = bloqueioAgenda;
     }
 
     // Criação
@@ -38,9 +42,11 @@ public class AgendamentoService {
 
         validarDatas(req.dataHoraInicio(), req.dataHoraFim());
 
+        bloqueioAgenda.adquirir();
+
         Paciente paciente = buscarPacienteAtivo(req.pacienteId());
 
-        validarEtapa(req.etapaId(), paciente.getId());
+        EtapaTratamento etapa = buscarEtapa(req.etapaId(), paciente.getId());
 
         verificarConflito(
                 req.dataHoraInicio(),
@@ -55,7 +61,7 @@ public class AgendamentoService {
                 req.observacoes()
         );
 
-        a.setEtapaId(req.etapaId());
+        a.setEtapa(etapa);
 
         return AgendamentoResponse.de(
                 agendamentoRepository.save(a)
@@ -106,13 +112,11 @@ public class AgendamentoService {
     @Transactional
     public AgendamentoResponse atualizar(Long id, AgendamentoRequest req) {
 
+        bloqueioAgenda.adquirir();
+
         Agendamento a = buscarAgendamento(id);
 
-        if (a.isCancelado()) {
-            throw new ConflitoException(
-                    "Não é possível alterar um agendamento cancelado"
-            );
-        }
+        verificarNaoCancelado(a);
 
         validarDatas(req.dataHoraInicio(), req.dataHoraFim());
 
@@ -126,7 +130,7 @@ public class AgendamentoService {
             );
         }
 
-        validarEtapa(req.etapaId(), pacienteId);
+        EtapaTratamento etapa = buscarEtapa(req.etapaId(), pacienteId);
 
         verificarConflito(
                 req.dataHoraInicio(),
@@ -140,7 +144,7 @@ public class AgendamentoService {
                 req.observacoes()
         );
 
-        a.setEtapaId(req.etapaId());
+        a.setEtapa(etapa);
 
         return AgendamentoResponse.de(a);
     }
@@ -149,6 +153,8 @@ public class AgendamentoService {
 
     @Transactional
     public AgendamentoResponse cancelar(Long id) {
+
+        bloqueioAgenda.adquirir();
 
         Agendamento a = buscarAgendamento(id);
 
@@ -166,7 +172,11 @@ public class AgendamentoService {
     @Transactional
     public AgendamentoResponse confirmar(Long id) {
 
+        bloqueioAgenda.adquirir();
+
         Agendamento a = buscarAgendamento(id);
+
+        verificarNaoCancelado(a);
 
         a.confirmar();
 
@@ -176,14 +186,37 @@ public class AgendamentoService {
     @Transactional
     public AgendamentoResponse realizar(Long id) {
 
+        bloqueioAgenda.adquirir();
+
         Agendamento a = buscarAgendamento(id);
+
+        verificarNaoCancelado(a);
 
         a.realizar();
 
         return AgendamentoResponse.de(a);
     }
 
+    // Integração com o tratamento (US03)
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existeConsultaVinculada(Long etapaId) {
+
+        return agendamentoRepository.existsByEtapa_Id(etapaId);
+    }
+
     // Helpers privados
+
+    /** O horário de uma consulta cancelada pode já ter sido ocupado por outra. */
+    private void verificarNaoCancelado(Agendamento a) {
+
+        if (a.isCancelado()) {
+            throw new ConflitoException(
+                    "Não é possível alterar um agendamento cancelado"
+            );
+        }
+    }
 
     private Agendamento buscarAgendamento(Long id) {
 
@@ -202,15 +235,15 @@ public class AgendamentoService {
     }
 
     /**
-     * Valida a etapa de tratamento vinculada ao agendamento.
+     * Busca e valida a etapa de tratamento vinculada ao agendamento.
      *
      * A etapa é opcional.
      * Quando informada, deve existir e pertencer ao mesmo paciente.
      */
-    private void validarEtapa(Long etapaId, Long pacienteId) {
+    private EtapaTratamento buscarEtapa(Long etapaId, Long pacienteId) {
 
         if (etapaId == null) {
-            return;
+            return null;
         }
 
         EtapaTratamento etapa = etapaRepository.findById(etapaId)
@@ -227,6 +260,8 @@ public class AgendamentoService {
                     "A etapa de tratamento não pertence ao paciente do agendamento."
             );
         }
+
+        return etapa;
     }
 
     /**

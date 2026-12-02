@@ -1,9 +1,8 @@
 
 package br.ufu.pds.dentista.tratamento;
 
-import br.ufu.pds.dentista.agendamento.AgendamentoRepository;
-import br.ufu.pds.dentista.evolucao.EvolucaoClinica;
-import br.ufu.pds.dentista.evolucao.EvolucaoClinicaRepository;
+import br.ufu.pds.dentista.common.ConflitoException;
+import br.ufu.pds.dentista.common.NaoEncontradoException;
 import br.ufu.pds.dentista.paciente.Paciente;
 import br.ufu.pds.dentista.paciente.PacienteRepository;
 
@@ -12,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -21,19 +19,19 @@ public class PlanoTratamentoService {
 
     private final PlanoTratamentoRepository planoRepository;
     private final PacienteRepository pacienteRepository;
-    private final AgendamentoRepository agendamentoRepository;
-    private final EvolucaoClinicaRepository evolucaoRepository;
+    private final ConsultasDaEtapa consultasDaEtapa;
+    private final RegistroDeEvolucao registroDeEvolucao;
 
     public PlanoTratamentoService(
             PlanoTratamentoRepository planoRepository,
             PacienteRepository pacienteRepository,
-            AgendamentoRepository agendamentoRepository,
-            EvolucaoClinicaRepository evolucaoRepository) {
+            ConsultasDaEtapa consultasDaEtapa,
+            RegistroDeEvolucao registroDeEvolucao) {
 
         this.planoRepository = planoRepository;
         this.pacienteRepository = pacienteRepository;
-        this.agendamentoRepository = agendamentoRepository;
-        this.evolucaoRepository = evolucaoRepository;
+        this.consultasDaEtapa = consultasDaEtapa;
+        this.registroDeEvolucao = registroDeEvolucao;
     }
 
     /**
@@ -50,28 +48,15 @@ public class PlanoTratamentoService {
         EtapaTratamento etapa = plano.getEtapas().stream()
             .filter(e -> e.getId().equals(etapaId))
             .findFirst()
-            .orElseThrow(() -> new NoSuchElementException(
+            .orElseThrow(() -> new NaoEncontradoException(
                 "Etapa não encontrada neste plano."
             ));
 
-        String texto = (observacoes == null || observacoes.isBlank())
-            ? null
-            : observacoes.trim();
-
-        if (texto != null
-                && texto.length() > EvolucaoClinica.TAMANHO_MAXIMO_TEXTO) {
-            throw new IllegalArgumentException(
-                "As observações devem ter no máximo "
-                + EvolucaoClinica.TAMANHO_MAXIMO_TEXTO + " caracteres."
-            );
-        }
+        etapa.verificarPendente();
 
         LocalDateTime agora = LocalDateTime.now();
+        registroDeEvolucao.registrar(plano, etapa, observacoes, agora);
         etapa.concluir(agora);
-
-        evolucaoRepository.save(
-            new EvolucaoClinica(plano, etapa, texto, agora)
-        );
 
         return planoRepository.save(plano);
     }
@@ -92,7 +77,7 @@ public class PlanoTratamentoService {
         }
 
         Paciente paciente = pacienteRepository.findById(pacienteId)
-            .orElseThrow(() -> new NoSuchElementException(
+            .orElseThrow(() -> new NaoEncontradoException(
                 "Paciente não encontrado."
             ));
 
@@ -106,7 +91,7 @@ public class PlanoTratamentoService {
     public PlanoTratamento buscar(Long id) {
 
         return planoRepository.findById(id)
-            .orElseThrow(() -> new NoSuchElementException(
+            .orElseThrow(() -> new NaoEncontradoException(
                 "Plano de tratamento não encontrado."
             ));
     }
@@ -210,35 +195,27 @@ public class PlanoTratamentoService {
         EtapaTratamento alvo = plano.getEtapas().stream()
             .filter(etapa -> etapa.getId().equals(etapaId))
             .findFirst()
-            .orElseThrow(() -> new NoSuchElementException(
+            .orElseThrow(() -> new NaoEncontradoException(
                 "Etapa não encontrada neste plano."
             ));
 
         // US05: etapa concluída faz parte do diário clínico e não pode sumir.
         if (alvo.isConcluida()) {
-            throw new IllegalStateException(
+            throw new ConflitoException(
                 "Não é possível remover uma etapa já concluída."
             );
         }
 
         // Integração US03 + US04:
         // impede excluir uma etapa vinculada a um agendamento.
-        if (agendamentoRepository.existsByEtapaId(etapaId)) {
-            throw new IllegalStateException(
+        if (consultasDaEtapa.existeConsultaVinculada(etapaId)) {
+            throw new ConflitoException(
                 "Não é possível remover uma etapa vinculada a um agendamento."
             );
         }
 
-        // Remove a etapa do plano.
-        plano.getEtapas()
-            .removeIf(etapa -> etapa.getId().equals(etapaId));
-
-        // Reorganiza a ordem das etapas restantes.
-        int ordem = 1;
-
-        for (EtapaTratamento etapa : plano.getEtapas()) {
-            etapa.alterarOrdem(ordem++);
-        }
+        // Remove a etapa e reorganiza a ordem das restantes.
+        plano.removerEtapa(alvo);
 
         return planoRepository.save(plano);
     }

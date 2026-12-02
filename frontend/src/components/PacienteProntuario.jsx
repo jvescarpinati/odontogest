@@ -93,6 +93,8 @@ export default function PacienteProntuario({ id, onVoltar, onAgendar }) {
             acao(() => planosApi.concluirEtapa(planoId, etapaId, obs))
           }
           onAdicionarEtapa={(planoId, proc) => acao(() => planosApi.adicionarEtapa(planoId, proc))}
+          onReordenarEtapas={(planoId, ids) => acao(() => planosApi.reordenarEtapas(planoId, ids))}
+          onRemoverEtapa={(planoId, etapaId) => acao(() => planosApi.removerEtapa(planoId, etapaId))}
           onAlterarStatus={(planoId, status) => acao(() => planosApi.alterarStatus(planoId, status))}
           onDefinirFinanceiro={(planoId, dados) => acao(() => planosApi.definirFinanceiro(planoId, dados))}
           onDarBaixaParcela={(planoId, parcelaId, dados) =>

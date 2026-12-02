@@ -46,7 +46,7 @@ public class GlobalExceptionHandler {
     /** Rede de segurança: duas requisições simultâneas com o mesmo CPF batem na UNIQUE do banco. */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErroResponse> integridade(DataIntegrityViolationException ex) {
-        return erro(HttpStatus.CONFLICT, "Registro viola uma restrição do banco (CPF duplicado?)", null);
+        return erro(HttpStatus.CONFLICT, "Registro viola uma restrição do banco (CPF duplicado ou registro vinculado a outro?)", null);
     }
 
     /** Validações de regra de negócio (ex.: data de fim antes do início no agendamento). */

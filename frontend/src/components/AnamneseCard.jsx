@@ -3,7 +3,7 @@ import { anamneseApi } from '../api.js';
 import { formatarDataHora } from '../utils/formatters.js';
 
 const CAMPOS = [
-  { nome: 'alergias', rotulo: 'Alergias', exemplo: 'Ex.: Penicilina, látex, dipirona.' },
+  { nome: 'alergias', rotulo: 'Alergias', exemplo: 'Ex.: Penicilina, látex, dipirona. Deixe em branco se não houver.' },
   { nome: 'condicoesPreexistentes', rotulo: 'Condições preexistentes', exemplo: 'Ex.: Hipertensão, diabetes tipo 2.' },
   { nome: 'medicamentosEmUso', rotulo: 'Medicamentos em uso', exemplo: 'Ex.: Losartana 50 mg (1x ao dia).' },
   { nome: 'alertasGraves', rotulo: 'Alertas graves', exemplo: 'Ex.: Risco de sangramento, usa anticoagulante.' },
@@ -13,7 +13,7 @@ const VAZIO = { alergias: '', condicoesPreexistentes: '', medicamentosEmUso: '',
 
 /**
  * US02 - Anamnese e histórico clínico do paciente (uma por paciente).
- * Os alertas graves ficam destacados no topo para serem vistos antes do atendimento.
+ * Alergias e alertas graves ficam destacados no topo para serem vistos antes do atendimento.
  */
 export default function AnamneseCard({ pacienteId }) {
   const [anamnese, setAnamnese] = useState(null); // null = ainda não registrada
@@ -73,9 +73,14 @@ export default function AnamneseCard({ pacienteId }) {
 
   return (
     <section className="anamnese">
-      {anamnese?.alertasGraves && !editando && (
+      {(anamnese?.alertasGraves || anamnese?.alergias) && !editando && (
         <div className="alerta erro alerta-grave" role="alert">
-          <strong>⚠ Alerta grave:</strong> {anamnese.alertasGraves}
+          {anamnese.alertasGraves && (
+            <div><strong>⚠ Alerta grave:</strong> {anamnese.alertasGraves}</div>
+          )}
+          {anamnese.alergias && (
+            <div><strong>⚠ Alergias:</strong> {anamnese.alergias}</div>
+          )}
         </div>
       )}
 

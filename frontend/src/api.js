@@ -24,9 +24,8 @@ async function request(url, options = {}) {
 
   const body = await res.json().catch(() => null);
   if (!res.ok) {
-    // GlobalExceptionHandler usa "mensagem"; TratamentoExceptionHandler usa "erro".
     throw new ApiError(
-      body?.mensagem || body?.erro || `Erro ${res.status}`,
+      body?.mensagem || `Erro ${res.status}`,
       res.status,
       body?.campos || {}
     );
@@ -53,6 +52,11 @@ export const planosApi = {
   // US08: ortodontico marca o plano como tratamento com manutenção periódica
   criar: (pacienteId, titulo, ortodontico = false) => post(PLANOS, { pacienteId, titulo, ortodontico }),
   adicionarEtapa: (planoId, procedimento) => post(`${PLANOS}/${planoId}/etapas`, { procedimento }),
+  // US03: a nova ordem deve trazer os ids de todas as etapas do plano
+  reordenarEtapas: (planoId, idsOrdenados) =>
+    request(`${PLANOS}/${planoId}/etapas/ordem`, { method: 'PUT', body: JSON.stringify({ idsOrdenados }) }),
+  removerEtapa: (planoId, etapaId) =>
+    request(`${PLANOS}/${planoId}/etapas/${etapaId}`, { method: 'DELETE' }),
   alterarStatus: (planoId, status) =>
     request(`${PLANOS}/${planoId}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   // US05: conclui a etapa e registra as observações do atendimento

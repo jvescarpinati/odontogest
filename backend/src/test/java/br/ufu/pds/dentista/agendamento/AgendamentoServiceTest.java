@@ -34,6 +34,7 @@ class AgendamentoServiceTest {
 
     @Mock AgendamentoRepository agendamentoRepository;
     @Mock PacienteRepository    pacienteRepository;
+    @Mock BloqueioAgenda        bloqueioAgenda;
     @InjectMocks AgendamentoService service;
 
     // Datas fixas no futuro para todos os testes

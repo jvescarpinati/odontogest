@@ -77,7 +77,7 @@ public interface RetornoRepository extends Repository<Paciente, Long> {
     @Query("""
            SELECT et.plano.id, MAX(a.dataHoraInicio)
            FROM Agendamento a, EtapaTratamento et
-           WHERE a.etapaId = et.id
+           WHERE a.etapa = et
              AND a.status = :realizada
              AND et.plano.id IN :planoIds
            GROUP BY et.plano.id

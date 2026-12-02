@@ -1,5 +1,7 @@
 package br.ufu.pds.dentista.tratamento;
 
+import br.ufu.pds.dentista.common.ConflitoException;
+import br.ufu.pds.dentista.common.NaoEncontradoException;
 import br.ufu.pds.dentista.paciente.Paciente;
 
 import org.junit.jupiter.api.Test;
@@ -9,7 +11,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -138,7 +139,7 @@ class FinanceiroPlanoTest {
         persistir(plano);
         plano.darBaixaParcela(1L, FormaPagamento.PIX, HOJE, HOJE);
 
-        assertThrows(IllegalStateException.class,
+        assertThrows(ConflitoException.class,
             () -> plano.definirFinanceiro(new BigDecimal("400"), null, 2, HOJE));
     }
 
@@ -186,7 +187,7 @@ class FinanceiroPlanoTest {
         persistir(plano);
         plano.darBaixaParcela(1L, FormaPagamento.PIX, HOJE, HOJE);
 
-        assertThrows(IllegalStateException.class,
+        assertThrows(ConflitoException.class,
             () -> plano.darBaixaParcela(1L, FormaPagamento.PIX, HOJE, HOJE));
     }
 
@@ -206,7 +207,7 @@ class FinanceiroPlanoTest {
         plano.definirFinanceiro(new BigDecimal("300"), null, 3, HOJE);
         persistir(plano);
 
-        assertThrows(NoSuchElementException.class,
+        assertThrows(NaoEncontradoException.class,
             () -> plano.darBaixaParcela(999L, FormaPagamento.DINHEIRO, HOJE, HOJE));
     }
 

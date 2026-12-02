@@ -14,15 +14,16 @@ const ROTULO_STATUS = {
 
 /**
  * Card de um plano de tratamento na tela do paciente.
+ * US03: criação, reordenação e remoção de etapas, e ativação do plano.
  * US05: barra de progresso, conclusão de etapa com observações
  * e sugestão de conclusão do plano quando todas as etapas terminam.
- * (Criar etapas e ativar o plano são ações da US03, mantidas aqui só
- * para que a tela possa ser usada de ponta a ponta.)
  */
 export default function PlanoCard({
   plano,
   onConcluirEtapa,
   onAdicionarEtapa,
+  onReordenarEtapas,
+  onRemoverEtapa,
   onAlterarStatus,
   onDefinirFinanceiro,
   onDarBaixaParcela,
@@ -60,6 +61,19 @@ export default function PlanoCard({
     if (ok) setNovaEtapa('');
   }
 
+  /** US03: troca a etapa de lugar com a vizinha e envia a nova ordem completa. */
+  function moverEtapa(indice, deslocamento) {
+    const ids = plano.etapas.map((etapa) => etapa.id);
+    const destino = indice + deslocamento;
+    [ids[indice], ids[destino]] = [ids[destino], ids[indice]];
+    return executar(() => onReordenarEtapas(plano.id, ids));
+  }
+
+  function removerEtapa(etapa) {
+    if (!window.confirm(`Remover a etapa "${etapa.procedimento}" do plano?`)) return;
+    executar(() => onRemoverEtapa(plano.id, etapa.id));
+  }
+
   const emElaboracao = plano.status === 'EM_ELABORACAO';
   const ativo = plano.status === 'ATIVO';
 
@@ -72,6 +86,8 @@ export default function PlanoCard({
           <span className={`selo ${plano.status.toLowerCase()}`}>{ROTULO_STATUS[plano.status]}</span>
         </span>
       </div>
+
+      {plano.criadoEm && <p className="nota">Criado em {formatarDataHora(plano.criadoEm)}</p>}
 
       <BarraProgresso progresso={plano.progresso} />
 
@@ -89,7 +105,7 @@ export default function PlanoCard({
       )}
 
       <ul className="etapas">
-        {plano.etapas.map((etapa) => (
+        {plano.etapas.map((etapa, indice) => (
           <li key={etapa.id} className={`etapa ${etapa.status.toLowerCase()}`}>
             <div className="etapa-linha">
               <span className="etapa-ordem">{etapa.ordem}.</span>
@@ -99,6 +115,38 @@ export default function PlanoCard({
                   ? `✔ Concluída em ${formatarDataHora(etapa.concluidaEm)}`
                   : ROTULO_STATUS[etapa.status]}
               </span>
+              {emElaboracao && (
+                <span className="etapa-acoes">
+                  <button
+                    className="btn"
+                    aria-label={`Mover ${etapa.procedimento} para cima`}
+                    title="Mover para cima"
+                    disabled={enviando || indice === 0}
+                    onClick={() => moverEtapa(indice, -1)}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    className="btn"
+                    aria-label={`Mover ${etapa.procedimento} para baixo`}
+                    title="Mover para baixo"
+                    disabled={enviando || indice === plano.etapas.length - 1}
+                    onClick={() => moverEtapa(indice, 1)}
+                  >
+                    ↓
+                  </button>
+                  {etapa.status !== 'CONCLUIDA' && (
+                    <button
+                      className="btn perigo"
+                      aria-label={`Remover ${etapa.procedimento}`}
+                      disabled={enviando}
+                      onClick={() => removerEtapa(etapa)}
+                    >
+                      Remover
+                    </button>
+                  )}
+                </span>
+              )}
               {ativo && etapa.status !== 'CONCLUIDA' && etapaEmConclusao !== etapa.id && (
                 <button
                   className="btn"

@@ -1,5 +1,7 @@
 package br.ufu.pds.dentista.tratamento;
 
+import br.ufu.pds.dentista.common.ConflitoException;
+import br.ufu.pds.dentista.common.NaoEncontradoException;
 import br.ufu.pds.dentista.paciente.Paciente;
 import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
@@ -7,11 +9,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Set;
 
 @Entity
@@ -48,13 +48,17 @@ public class PlanoTratamento {
     @Column(nullable = false)
     private boolean ortodontico = false;
 
+    /**
+     * Set (e não List) porque as etapas são carregadas na mesma consulta que as
+     * parcelas. Numa List, cada etapa seria repetida uma vez por parcela.
+     */
     @OneToMany(
         mappedBy = "plano",
         cascade = CascadeType.ALL,
         orphanRemoval = true
     )
     @OrderBy("ordem ASC")
-    private List<EtapaTratamento> etapas = new ArrayList<>();
+    private Set<EtapaTratamento> etapas = new LinkedHashSet<>();
 
     /** US06: valor total do plano; null enquanto o financeiro não for definido. */
     @Column(name = "valor_total", precision = 12, scale = 2)
@@ -64,10 +68,7 @@ public class PlanoTratamento {
     @Column(precision = 12, scale = 2)
     private BigDecimal desconto;
 
-    /**
-     * Set (e não List) para não gerar um segundo "bag" no EntityGraph
-     * junto com as etapas. A ordem é garantida pelo @OrderBy.
-     */
+    /** Set pelo mesmo motivo das etapas. A ordem é garantida pelo @OrderBy. */
     @OneToMany(
         mappedBy = "plano",
         cascade = CascadeType.ALL,
@@ -100,9 +101,20 @@ public class PlanoTratamento {
         etapas.add(new EtapaTratamento(this, procedimento, ordem));
     }
 
+    /** Remove a etapa e renumera as restantes, mantendo a sequência. */
+    public void removerEtapa(EtapaTratamento etapa) {
+        verificarEmElaboracao();
+        etapas.remove(etapa);
+
+        int ordem = 1;
+        for (EtapaTratamento restante : etapas) {
+            restante.alterarOrdem(ordem++);
+        }
+    }
+
     public void verificarEmElaboracao() {
         if (status != StatusPlanoTratamento.EM_ELABORACAO) {
-            throw new IllegalStateException(
+            throw new ConflitoException(
                 "O plano precisa estar em elaboração."
             );
         }
@@ -115,7 +127,7 @@ public class PlanoTratamento {
     /** US05: só é possível concluir etapas de um plano em execução. */
     public void verificarAtivo() {
         if (status != StatusPlanoTratamento.ATIVO) {
-            throw new IllegalStateException(
+            throw new ConflitoException(
                 "Só é possível concluir etapas de um plano ativo."
             );
         }
@@ -172,7 +184,7 @@ public class PlanoTratamento {
             );
         }
         if (parcelas.stream().anyMatch(ParcelaPagamento::isPaga)) {
-            throw new IllegalStateException(
+            throw new ConflitoException(
                 "Não é possível alterar o financeiro: já há parcelas pagas."
             );
         }
@@ -216,7 +228,7 @@ public class PlanoTratamento {
         ParcelaPagamento parcela = parcelas.stream()
             .filter(p -> p.getId().equals(parcelaId))
             .findFirst()
-            .orElseThrow(() -> new NoSuchElementException(
+            .orElseThrow(() -> new NaoEncontradoException(
                 "Parcela não encontrada neste plano."
             ));
 
@@ -233,7 +245,8 @@ public class PlanoTratamento {
     public StatusPlanoTratamento getStatus() { return status; }
     public LocalDateTime getCriadoEm() { return criadoEm; }
     public boolean isOrtodontico() { return ortodontico; }
-    public List<EtapaTratamento> getEtapas() { return etapas; }
+    /** Cópia somente leitura: as etapas só mudam pelos métodos do plano. */
+    public List<EtapaTratamento> getEtapas() { return List.copyOf(etapas); }
     public BigDecimal getValorTotal() { return valorTotal; }
     public BigDecimal getDesconto() { return desconto; }
     public Set<ParcelaPagamento> getParcelas() { return parcelas; }

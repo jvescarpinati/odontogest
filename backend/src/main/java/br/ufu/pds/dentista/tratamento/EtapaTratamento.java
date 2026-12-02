@@ -1,5 +1,6 @@
 package br.ufu.pds.dentista.tratamento;
 
+import br.ufu.pds.dentista.common.ConflitoException;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -46,11 +47,16 @@ public class EtapaTratamento {
 
     /** US05: marca a etapa como concluída. */
     public void concluir(LocalDateTime quando) {
-        if (isConcluida()) {
-            throw new IllegalStateException("Esta etapa já foi concluída.");
-        }
+        verificarPendente();
         this.status = StatusEtapa.CONCLUIDA;
         this.concluidaEm = quando;
+    }
+
+    /** US05: cada etapa só pode ser concluída uma vez. */
+    public void verificarPendente() {
+        if (isConcluida()) {
+            throw new ConflitoException("Esta etapa já foi concluída.");
+        }
     }
 
     public boolean isConcluida() {

@@ -9,6 +9,7 @@ import br.ufu.pds.dentista.paciente.PacienteRepository;
 import br.ufu.pds.dentista.retorno.RetornoDtos.OrtodonticoResponse;
 import br.ufu.pds.dentista.retorno.RetornoDtos.PacienteRetornoResponse;
 import br.ufu.pds.dentista.tratamento.EtapaTratamento;
+import br.ufu.pds.dentista.tratamento.EtapaTratamentoRepository;
 import br.ufu.pds.dentista.tratamento.PlanoTratamento;
 import br.ufu.pds.dentista.tratamento.PlanoTratamentoRepository;
 import br.ufu.pds.dentista.tratamento.StatusPlanoTratamento;
@@ -46,6 +47,7 @@ class RetornoIntegrationTest {
     @Autowired PacienteRepository pacienteRepository;
     @Autowired AgendamentoRepository agendamentoRepository;
     @Autowired PlanoTratamentoRepository planoRepository;
+    @Autowired EtapaTratamentoRepository etapaRepository;
     @Autowired EvolucaoClinicaRepository evolucaoRepository;
 
     private final LocalDateTime agora = LocalDateTime.now().withNano(0);
@@ -61,7 +63,7 @@ class RetornoIntegrationTest {
 
     private Agendamento consulta(Paciente p, LocalDateTime inicio, String status, Long etapaId) {
         Agendamento a = new Agendamento(p, inicio, inicio.plusHours(1), null);
-        a.setEtapaId(etapaId);
+        if (etapaId != null) a.setEtapa(etapaRepository.findById(etapaId).orElseThrow());
         switch (status) {
             case "REALIZADA" -> a.realizar();
             case "CANCELADA" -> a.cancelar();

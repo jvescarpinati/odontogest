@@ -1,21 +1,21 @@
 package br.ufu.pds.dentista.tratamento;
 
-import br.ufu.pds.dentista.agendamento.AgendamentoRepository;
+import br.ufu.pds.dentista.common.ConflitoException;
+import br.ufu.pds.dentista.common.NaoEncontradoException;
 import br.ufu.pds.dentista.evolucao.EvolucaoClinica;
 import br.ufu.pds.dentista.evolucao.EvolucaoClinicaRepository;
+import br.ufu.pds.dentista.evolucao.EvolucaoClinicaService;
 import br.ufu.pds.dentista.paciente.Paciente;
 import br.ufu.pds.dentista.paciente.PacienteRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -28,15 +28,19 @@ class ConclusaoEtapaServiceTest {
 
     @Mock PlanoTratamentoRepository planoRepository;
     @Mock PacienteRepository pacienteRepository;
-    @Mock AgendamentoRepository agendamentoRepository;
+    @Mock ConsultasDaEtapa consultasDaEtapa;
     @Mock EvolucaoClinicaRepository evolucaoRepository;
 
-    @InjectMocks PlanoTratamentoService service;
-
+    private PlanoTratamentoService service;
     private PlanoTratamento plano;
 
     @BeforeEach
     void preparar() {
+        // O serviço de evolução é o real: só os repositórios são simulados.
+        service = new PlanoTratamentoService(
+            planoRepository, pacienteRepository, consultasDaEtapa,
+            new EvolucaoClinicaService(evolucaoRepository));
+
         plano = new PlanoTratamento("Tratamento", mock(Paciente.class));
         plano.adicionarEtapa("Avaliação inicial");
         plano.adicionarEtapa("Restauração");
@@ -92,7 +96,7 @@ class ConclusaoEtapaServiceTest {
     void naoDeveConcluirEtapaDuasVezes() {
         service.concluirEtapa(1L, 10L, null);
 
-        assertThrows(IllegalStateException.class,
+        assertThrows(ConflitoException.class,
             () -> service.concluirEtapa(1L, 10L, null));
 
         verify(evolucaoRepository, times(1)).save(any());
@@ -102,7 +106,7 @@ class ConclusaoEtapaServiceTest {
     void naoDeveConcluirEtapaDePlanoEmElaboracao() {
         plano.alterarStatus(StatusPlanoTratamento.EM_ELABORACAO);
 
-        assertThrows(IllegalStateException.class,
+        assertThrows(ConflitoException.class,
             () -> service.concluirEtapa(1L, 10L, null));
 
         verifyNoInteractions(evolucaoRepository);
@@ -110,7 +114,7 @@ class ConclusaoEtapaServiceTest {
 
     @Test
     void naoDeveConcluirEtapaInexistente() {
-        assertThrows(NoSuchElementException.class,
+        assertThrows(NaoEncontradoException.class,
             () -> service.concluirEtapa(1L, 99L, null));
 
         verifyNoInteractions(evolucaoRepository);
@@ -132,7 +136,7 @@ class ConclusaoEtapaServiceTest {
         plano.getEtapas().get(0).concluir(LocalDateTime.now());
         plano.alterarStatus(StatusPlanoTratamento.EM_ELABORACAO);
 
-        assertThrows(IllegalStateException.class,
+        assertThrows(ConflitoException.class,
             () -> service.removerEtapa(1L, 10L));
 
         assertEquals(2, plano.getEtapas().size());
